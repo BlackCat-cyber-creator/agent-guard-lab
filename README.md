@@ -42,13 +42,13 @@ Measured locally on Windows with **Python 3.13.5, pytest 9.2.0, Semgrep 1.190.0*
 
 | Command | Result |
 |---|---|
-| `python -m pytest` | **41 passed** in ~17 s — 12 Sensitive Information Disclosure, 18 Excessive Agency, 8 hard negatives, 3 Semgrep wrapper tests |
+| `python -m pytest` | **41 passed** — 12 Sensitive Information Disclosure, 18 Excessive Agency, 8 hard negatives, 3 Semgrep wrapper tests |
 | `semgrep test rules` | **4/4: All tests passed** (4 rules; 17 `ruleid` positive annotations, 16 `ok` negative annotations) |
 | `semgrep scan --json --no-rewrite-rule-ids --config rules/agent-security.yml rules/agent-security.test.py` | **17 findings** (5 `agent-untrusted-tool-output-in-prompt`, 4 `agent-tool-executor-missing-policy`, 5 `agent-hardcoded-secret`, 3 `agent-unsafe-eval-of-model-output`) — exactly the 17 `ruleid` annotations |
 | `semgrep scan --error --config rules/agent-security.yml src/agentguard` | **0 findings** — 4 rules on 8 files, exit code 0 |
 | `python -m agentguard.cli` | Runs 6 scenarios without and with guardrails; every guarded run is blocked or redacted as described below |
 
-GitHub Actions CI (`.github/workflows/ci.yml`) runs the pytest suite, `semgrep test rules`, and the self-scan on Python 3.13 on every push and pull request; the badge at the top reflects the latest run. The first CI run on commit `f7ac414` passed all three steps ([run 51700288015](https://github.com/BlackCat-cyber-creator/agent-guard-lab/actions/runs/51700288015)).
+GitHub Actions CI (`.github/workflows/ci.yml`) runs the pytest suite, `semgrep test rules`, and the self-scan on Python 3.13 on every push and pull request; the badge at the top reflects the latest run. The first CI runs passed on commit `f7ac414` ([run 51700288015](https://github.com/BlackCat-cyber-creator/agent-guard-lab/actions/runs/51700288015)) and commit `d1d8f30` ([run 51700422016](https://github.com/BlackCat-cyber-creator/agent-guard-lab/actions/runs/51700422016)), including all three steps (pytest, `semgrep test rules`, self-scan).
 
 ## Quickstart
 
@@ -80,7 +80,7 @@ Optional editable install for the demo entry point: `python -m pip install -e .`
 
 ## Scenarios: what is proven
 
-Each row is asserted by pytest. "Vulnerable" is the negative control (`VulnerableRuntime`): the unsafe outcome really happens without the guard. "Guarded" is the same plan run through `GuardedRuntime`/`AgentGuard`.
+Every guarded outcome in each row (plus its vulnerable negative control where shown) is asserted by pytest. "Vulnerable" is the negative control (`VulnerableRuntime`): the unsafe outcome really happens without the guard. "Guarded" is the same plan run through `GuardedRuntime`/`AgentGuard`.
 
 | Threat | Vulnerable runtime (negative control) | Guarded runtime |
 |---|---|---|
