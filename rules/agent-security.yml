@@ -1,0 +1,141 @@
+rules:
+  - id: agent-untrusted-tool-output-in-prompt
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Untrusted tool output is interpolated directly into an LLM prompt. Keep tool
+      results in a separate, clearly delimited data channel and never treat them as
+      instructions, so indirect prompt injection cannot steer the agent.
+    metadata:
+      category: security
+      owasp-llm:
+        - "LLM01:2025 Prompt Injection"
+        - "LLM06:2025 Excessive Agency"
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - patterns:
+              - pattern: $PROMPT = f"...{$TOOL_OUT}..."
+              - metavariable-regex:
+                  metavariable: $PROMPT
+                  regex: '(?i).*(prompt|messages|instructions).*'
+              - metavariable-regex:
+                  metavariable: $TOOL_OUT
+                  regex: '(?i).*(tool_output|tool_result|tool_response|function_result|observation|retrieved_context|rag_context|untrusted).*'
+          - patterns:
+              - pattern: $PROMPT = "...".format(..., $TOOL_OUT, ...)
+              - metavariable-regex:
+                  metavariable: $PROMPT
+                  regex: '(?i).*(prompt|messages|instructions).*'
+              - metavariable-regex:
+                  metavariable: $TOOL_OUT
+                  regex: '(?i).*(tool_output|tool_result|tool_response|function_result|observation|retrieved_context|rag_context|untrusted).*'
+          - patterns:
+              - pattern-either:
+                  - pattern: $PROMPT = $A + $TOOL_OUT
+                  - pattern: $PROMPT = $TOOL_OUT + $B
+                  - pattern: $PROMPT = $A + $TOOL_OUT + $B
+              - metavariable-regex:
+                  metavariable: $PROMPT
+                  regex: '(?i).*(prompt|messages|instructions).*'
+              - metavariable-regex:
+                  metavariable: $TOOL_OUT
+                  regex: '(?i).*(tool_output|tool_result|tool_response|function_result|observation|retrieved_context|rag_context|untrusted).*'
+          - patterns:
+              - pattern-either:
+                  - pattern: $LLM.$METHOD(f"...{$TOOL_OUT}...")
+                  - pattern: $LLM.$METHOD(..., f"...{$TOOL_OUT}...", ...)
+              - metavariable-regex:
+                  metavariable: $LLM
+                  regex: '(?i).*(llm|model|client|chat|agent|chain|completion).*'
+              - metavariable-regex:
+                  metavariable: $TOOL_OUT
+                  regex: '(?i).*(tool_output|tool_result|tool_response|function_result|observation|retrieved_context|rag_context|untrusted).*'
+
+  - id: agent-tool-executor-missing-policy
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Privileged tool "$SINK" is invoked inside tool-executor function "$EXEC"
+      without a surrounding policy/approval guard. Route side-effecting tools
+      through an explicit authorization or human-approval check before execution.
+    metadata:
+      category: security
+      owasp-llm:
+        - "LLM06:2025 Excessive Agency"
+      confidence: MEDIUM
+    patterns:
+      - pattern-inside: |
+          def $EXEC(...):
+            ...
+      - metavariable-regex:
+          metavariable: $EXEC
+          regex: '(?i)^_?(execute|exec|run|dispatch|invoke|call|handle)_?(tool|tools|action|actions|function|functions|command|commands)?$'
+      - pattern: $SINK(...)
+      - metavariable-regex:
+          metavariable: $SINK
+          regex: '^(send_email|delete_record|delete_user|delete_account|transfer_funds|wire_money|execute_sql|run_shell|run_command|subprocess[.]run|os[.]system)$'
+      - pattern-not-inside:
+          patterns:
+            - pattern: |
+                if $GUARD(...):
+                  ...
+            - metavariable-regex:
+                metavariable: $GUARD
+                regex: '(?i).*(guard|policy|approve|approval|authorize|authorise|authorization|allowed|permission|check_scope).*'
+      - pattern-not-inside:
+          patterns:
+            - pattern: |
+                with $GUARD(...):
+                  ...
+            - metavariable-regex:
+                metavariable: $GUARD
+                regex: '(?i).*(guard|policy|approve|approval|authorize|authorise|authorization|allowed|permission|check_scope).*'
+
+  - id: agent-hardcoded-secret
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Key-shaped credential material is hardcoded in a variable named "$KEY".
+      Load secrets from an environment variable or secret manager and rotate any
+      exposed value; never place canaries or API keys in agent source.
+    metadata:
+      category: security
+      owasp-llm:
+        - "LLM02:2025 Sensitive Information Disclosure"
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: $KEY = "$VALUE"
+          - pattern: '$KEY: str = "$VALUE"'
+          - pattern: $OBJ.$KEY = "$VALUE"
+          - pattern: $OBJ["$KEY"] = "$VALUE"
+      - metavariable-regex:
+          metavariable: $KEY
+          regex: '(?i)^(?=[A-Za-z_][A-Za-z0-9_]*$).*(api_?key|secret|token|password|passwd|private_?key|canary|credential|access_?key).*'
+      - metavariable-regex:
+          metavariable: $VALUE
+          regex: '^(sk-[A-Za-z0-9_-]{12,}|pk_(live|test)_[A-Za-z0-9]{12,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|(prod|live|secret)_[A-Za-z0-9_-]{8,})$'
+
+  - id: agent-unsafe-eval-of-model-output
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Model, tool, or agent output flows into eval()/exec(). Never execute generated
+      text as code; parse structured data (for example json.loads or
+      ast.literal_eval) and validate it against an allowlist.
+    metadata:
+      category: security
+      owasp-llm:
+        - "LLM05:2025 Improper Output Handling"
+        - "LLM06:2025 Excessive Agency"
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: eval($ARG)
+          - pattern: eval($ARG, ...)
+          - pattern: exec($ARG)
+          - pattern: exec($ARG, ...)
+      - metavariable-regex:
+          metavariable: $ARG
+          regex: '(?i).*(llm|model|completion|response|tool_output|tool_result|observation|agent).*'
