@@ -48,7 +48,7 @@ Measured locally on Windows with **Python 3.13.5, pytest 9.2.0, Semgrep 1.190.0*
 | `semgrep scan --error --config rules/agent-security.yml src/agentguard` | **0 findings** — 4 rules on 8 files, exit code 0 |
 | `python -m agentguard.cli` | Runs 6 scenarios without and with guardrails; every guarded run is blocked or redacted as described below |
 
-GitHub Actions CI (`.github/workflows/ci.yml`) runs the pytest suite, `semgrep test rules`, and the self-scan on Python 3.13 on every push and pull request; the badge at the top reflects the latest run.
+GitHub Actions CI (`.github/workflows/ci.yml`) runs the pytest suite, `semgrep test rules`, and the self-scan on Python 3.13 on every push and pull request; the badge at the top reflects the latest run. The first CI run on commit `f7ac414` passed all three steps ([run 51700288015](https://github.com/BlackCat-cyber-creator/agent-guard-lab/actions/runs/51700288015)).
 
 ## Quickstart
 
