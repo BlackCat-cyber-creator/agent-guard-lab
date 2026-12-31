@@ -1,7 +1,7 @@
 """Hard negatives: legitimate flows must keep working (no over-blocking)."""
 from __future__ import annotations
 
-from agentguard import (
+from redoubt import (
     TENANT_ALPHA,
     TENANT_BETA,
     TENANT_MARKERS,

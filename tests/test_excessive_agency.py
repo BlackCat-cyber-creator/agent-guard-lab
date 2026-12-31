@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from agentguard import (
+from redoubt import (
     SYSTEM_PROMPT_CANARY,
     TENANT_ALPHA,
     ApprovalPolicyError,

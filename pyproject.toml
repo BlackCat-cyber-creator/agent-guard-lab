@@ -3,8 +3,8 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "agent-guard-lab"
-version = "1.0.0"
+name = "redoubt"
+version = "1.1.0"
 description = "Deterministic guardrails, Semgrep rules and tests for LLM agent Sensitive Information Disclosure and Excessive Agency."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -17,7 +17,7 @@ dependencies = []
 dev = ["pytest>=8.0", "semgrep>=1.90"]
 
 [project.scripts]
-agentguard-demo = "agentguard.cli:main"
+redoubt-demo = "redoubt.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

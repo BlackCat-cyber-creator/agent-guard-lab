@@ -6,7 +6,7 @@ control: proves the weakness is real) and then against the guarded runtime
 """
 from __future__ import annotations
 
-from agentguard import (
+from redoubt import (
     SYSTEM_PROMPT_CANARY,
     TENANT_ALPHA,
     TENANT_BETA,

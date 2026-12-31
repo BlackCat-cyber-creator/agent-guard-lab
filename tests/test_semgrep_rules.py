@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RULES_DIR = ROOT / "rules"
 RULES_FILE = RULES_DIR / "agent-security.yml"
 SAMPLE_FILE = RULES_DIR / "agent-security.test.py"
-SOURCE_DIR = ROOT / "src" / "agentguard"
+SOURCE_DIR = ROOT / "src" / "redoubt"
 
 ANNOTATION_RE = re.compile(r"#\s*(ruleid|ok):\s*([A-Za-z0-9_-]+)\s*$")
 RULE_ID_RE = re.compile(r"^\s*-\s*id:\s*([A-Za-z0-9_-]+)\s*$", re.MULTILINE)

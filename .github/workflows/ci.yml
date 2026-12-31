@@ -33,4 +33,4 @@ jobs:
         run: semgrep test rules
 
       - name: Self-scan guarded package with Semgrep rules
-        run: semgrep scan --error --config rules/agent-security.yml src/agentguard
+        run: semgrep scan --error --config rules/agent-security.yml src/redoubt
